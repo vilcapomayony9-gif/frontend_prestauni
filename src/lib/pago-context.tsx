@@ -7,14 +7,17 @@ interface Pago {
   _id: string;
   prestamo_id: string;
   monto_pagado: number;
+  monto_mora?: number;
   tipo: "abono" | "total";
   medio_pago: string;
   fecha_pago: string;
+  comprobante_pdf?: string;
+  numero_cuota?: number;
 }
 
 interface PagoContextType {
   pagos: Pago[];
-  crearPago: (data: Partial<Pago>) => Promise<void>;
+  crearPago: (data: Partial<Pago>) => Promise<Pago>;
   obtenerPagosPorPrestamo: (prestamo_id: string) => Promise<void>;
 }
 
@@ -33,6 +36,7 @@ export const PagoProvider = ({ children }: { children: React.ReactNode }) => {
     });
 
     setPagos((prev) => [nuevo, ...prev]);
+    return nuevo;
   };
 
   // =========================

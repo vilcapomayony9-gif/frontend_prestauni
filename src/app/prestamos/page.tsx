@@ -8,8 +8,10 @@ import Modal from "@/components/ui/modal";
 import FormPrestamoCompleto from "./componentes/form-prestamo-completo";
 import Sidebar from "../dashboard/components/Sidebar";
 import FormPago from "../pagos/componentes/form-pago";
+import ListaPagos from "./componentes/lista-pagos";
+import CronogramaPagos from "./componentes/cronograma-pagos";
 
-import { Plus, Loader2, HandCoins } from "lucide-react";
+import { Plus, Loader2, HandCoins, Info, History, CalendarDays } from "lucide-react";
 
 export default function PrestamosPage() {
 
@@ -19,7 +21,12 @@ export default function PrestamosPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isModalPagarOpen, setIsModalPagarOpen] = useState(false);
+  const [isModalInfoOpen, setIsModalInfoOpen] = useState(false);
   const [prestamoSeleccionado, setPrestamoSeleccionado] = useState<string | null>(null);
+  const [prestamoInfoSeleccionado, setPrestamoInfoSeleccionado] = useState<any | null>(null);
+  const [activeTab, setActiveTab] = useState<"detalles" | "cronograma" | "pagos">("detalles");
+
+  const prestamosActivos = prestamos.filter(p => p.estado !== 'pagado');
 
   const handleSuccess = async () => {
     setIsModalOpen(false);
@@ -72,7 +79,7 @@ export default function PrestamosPage() {
                 </p>
               </div>
 
-            ) : prestamos.length === 0 ? (
+            ) : prestamosActivos.length === 0 ? (
 
               <div className="flex flex-col items-center justify-center p-20 text-center">
 
@@ -140,7 +147,7 @@ export default function PrestamosPage() {
 
                   <tbody className="divide-y divide-slate-100">
 
-                    {prestamos.map((prestamo: any) => (
+                    {prestamosActivos.map((prestamo: any) => (
 
                       <tr
                         key={prestamo.id || prestamo._id}
@@ -238,14 +245,38 @@ export default function PrestamosPage() {
                         {/* ACCIONES */}
 
                         <td className="px-6 py-4 text-center">
-                          <button
-                            onClick={() => {
-                              setPrestamoSeleccionado(prestamo.id);
-                              setIsModalPagarOpen(true);
-                            }}
-                            className="text-xs text-red-600 font-bold hover:text-red-800 bg-red-50 px-2 py-1 rounded-md cursor-pointer border border-red-100">
-                            Pagar
-                          </button>
+                          <div className="flex items-center gap-2 justify-center">
+                            <button
+                              onClick={() => {
+                                setPrestamoInfoSeleccionado(prestamo);
+                                setIsModalInfoOpen(true);
+                              }}
+                              className="text-xs text-blue-600 font-bold hover:text-blue-800 bg-blue-50 px-2 py-1 rounded-md cursor-pointer border border-blue-100"
+                              title="Ver detalles y evidencia"
+                            >
+                              Info
+                            </button>
+                            <button
+                               onClick={() => {
+                                 setPrestamoSeleccionado(prestamo.id || prestamo._id);
+                                 setIsModalPagarOpen(true);
+                               }}
+                               className="text-xs text-red-600 font-bold hover:text-red-800 bg-red-50 px-2 py-1 rounded-md cursor-pointer border border-red-100"
+                               title="Registrar nuevo pago"
+                             >
+                              Pagar
+                            </button>
+                            <button
+                               onClick={() => {
+                                 setPrestamoInfoSeleccionado(prestamo);
+                                 setIsModalInfoOpen(true);
+                               }}
+                               className="text-xs text-emerald-600 font-bold hover:text-emerald-800 bg-emerald-50 px-2 py-1 rounded-md cursor-pointer border border-emerald-100"
+                               title="Ver historial de pagos y comprobantes"
+                             >
+                              Pagos
+                            </button>
+                          </div>
                         </td>
 
                       </tr>
@@ -301,6 +332,126 @@ export default function PrestamosPage() {
         )}
       </Modal>
 
+      {/* MODAL INFO / EVIDENCIA */}
+      <Modal
+        isOpen={isModalInfoOpen}
+        onClose={() => {
+          setIsModalInfoOpen(false);
+          setPrestamoInfoSeleccionado(null);
+          setActiveTab("detalles");
+        }}
+        title="Detalles y Pagos del Préstamo"
+        description="Información detallada sobre la garantía, evidencia y el historial de pagos realizados."
+        size="lg"
+      >
+        {prestamoInfoSeleccionado && (
+          <div className="space-y-6">
+            {/* TABS HEADER */}
+            <div className="flex border-b border-slate-200">
+              <button
+                onClick={() => setActiveTab("detalles")}
+                className={`flex items-center gap-2 px-6 py-3 text-sm font-bold transition-all border-b-2 ${
+                  activeTab === "detalles" 
+                  ? "border-blue-600 text-blue-600 bg-blue-50/50" 
+                  : "border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <Info className="w-4 h-4" />
+                Detalles y Garantía
+              </button>
+              <button
+                onClick={() => setActiveTab("cronograma")}
+                className={`flex items-center gap-2 px-6 py-3 text-sm font-bold transition-all border-b-2 ${
+                  activeTab === "cronograma" 
+                  ? "border-blue-600 text-blue-600 bg-blue-50/50" 
+                  : "border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <CalendarDays className="w-4 h-4" />
+                Cronograma
+              </button>
+              <button
+                onClick={() => setActiveTab("pagos")}
+                className={`flex items-center gap-2 px-6 py-3 text-sm font-bold transition-all border-b-2 ${
+                  activeTab === "pagos" 
+                  ? "border-blue-600 text-blue-600 bg-blue-50/50" 
+                  : "border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <History className="w-4 h-4" />
+                Historial de Pagos
+              </button>
+            </div>
+
+            {/* TAB CONTENT */}
+            <div className="mt-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              {activeTab === "detalles" && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 divide-x divide-slate-100">
+                  <div className="space-y-4">
+                    <h3 className="text-sm font-bold text-slate-800 border-b pb-2 mb-4">Evidencia de Garantía</h3>
+                    {prestamoInfoSeleccionado?.garantia_id?.imagen_evidencia ? (
+                        <img 
+                          src={prestamoInfoSeleccionado?.garantia_id?.imagen_evidencia} 
+                          alt="Evidencia" 
+                          className="w-full h-auto rounded-xl object-cover shadow-sm border border-slate-200 mb-4" 
+                        />
+                    ) : (
+                        <div className="bg-slate-100 p-8 rounded-lg text-center text-slate-500 text-sm font-medium mb-4 italic">
+                          No hay foto de evidencia registrada.
+                        </div>
+                    )}
+                  </div>
+                  
+                  <div className="pl-8 space-y-6">
+                    <h3 className="text-sm font-bold text-slate-800 border-b pb-2 mb-4 italic">Información Complementaria</h3>
+                    <div className="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-5 rounded-xl border border-slate-100 italic">
+                      <div>
+                          <span className="font-bold text-slate-400 uppercase text-[9px] block mb-1">Cliente</span>
+                          <span className="text-slate-800 font-semibold">{prestamoInfoSeleccionado.cliente_id.nombres} {prestamoInfoSeleccionado.cliente_id.apellidos}</span>
+                      </div>
+                      <div>
+                          <span className="font-bold text-slate-400 uppercase text-[9px] block mb-1">Garantía</span>
+                          <span className="text-slate-800 font-semibold">{prestamoInfoSeleccionado.garantia_id?.tipo} {prestamoInfoSeleccionado.garantia_id?.marca}</span>
+                      </div>
+                      <div>
+                          <span className="font-bold text-slate-400 uppercase text-[9px] block mb-1">Modelo / Serie</span>
+                          <span className="text-slate-800 font-semibold">{prestamoInfoSeleccionado.garantia_id?.modelo || "-"} / {prestamoInfoSeleccionado.garantia_id?.serie || "-"}</span>
+                      </div>
+                      <div>
+                          <span className="font-bold text-slate-400 uppercase text-[9px] block mb-1">Valor Estimado</span>
+                          <span className="text-slate-800 font-semibold">S/ {prestamoInfoSeleccionado.garantia_id?.valor_estimado.toFixed(2)}</span>
+                      </div>
+                      <div>
+                          <span className="font-bold text-slate-400 uppercase text-[9px] block mb-1">Estado Físico</span>
+                          <span className="text-slate-800 font-semibold">{prestamoInfoSeleccionado.garantia_id?.estado_fisico}</span>
+                      </div>
+                      <div>
+                          <span className="font-bold text-slate-400 uppercase text-[9px] block mb-1">Accesorios</span>
+                          <span className="text-slate-800 font-semibold">{prestamoInfoSeleccionado.garantia_id?.accesorios?.join(", ") || "-"}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 italic">
+                      <p className="text-[11px] text-blue-700 leading-relaxed font-medium">
+                        <strong>Nota:</strong> Al finalizar el pago total, la garantía pasará automáticamente al estado de "Disponible".
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "cronograma" && (
+                <CronogramaPagos cuotas={prestamoInfoSeleccionado.cuotas} />
+              )}
+
+              {activeTab === "pagos" && (
+                <ListaPagos prestamo_id={prestamoInfoSeleccionado.id || prestamoInfoSeleccionado._id} />
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
+
     </div>
   );
 }
@@ -315,6 +466,7 @@ function BadgeEstado({ estado }: { estado: string }) {
     activo: "bg-emerald-50 text-emerald-700 border-emerald-100",
     pagado: "bg-blue-50 text-blue-700 border-blue-100",
     vencido: "bg-red-50 text-red-700 border-red-100",
+    en_mora: "bg-red-100 text-red-800 border-red-300",
 
   };
 

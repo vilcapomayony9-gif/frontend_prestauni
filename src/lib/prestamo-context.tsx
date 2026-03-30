@@ -9,7 +9,7 @@ interface PrestamoContextType {
   loading: boolean;
 
   obtenerPrestamos: () => Promise<void>;
-  crearPrestamo: (data: Partial<Prestamo>) => Promise<Prestamo>;
+  crearPrestamo: (data: Partial<Prestamo> | FormData) => Promise<Prestamo>;
   actualizarPrestamo: (id: string, data: Partial<Prestamo>) => Promise<void>;
   cambiarEstado: (id: string, estado: EstadoPrestamo) => Promise<void>;
 }
@@ -30,7 +30,7 @@ export const PrestamoProvider = ({ children }: { children: React.ReactNode }) =>
       const data = await apiFetch<Prestamo[]>("/prestamo");
       const normalizado = data.map((p) => ({
         ...p,
-        id: p._id,
+        id: p.id || (p as any)._id,
       }));
       setPrestamos(normalizado);
     } catch (error) {
@@ -44,10 +44,11 @@ export const PrestamoProvider = ({ children }: { children: React.ReactNode }) =>
   // Crear préstamo
   // ===============================
 
-  const crearPrestamo = async (data: Partial<Prestamo>) => {
+  const crearPrestamo = async (data: any) => {
+    const isFormData = data instanceof FormData;
     const nuevo = await apiFetch<Prestamo>("/prestamo", {
       method: "POST",
-      body: JSON.stringify(data),
+      body: isFormData ? data : JSON.stringify(data),
     });
 
     setPrestamos((prev) => [nuevo, ...prev]);

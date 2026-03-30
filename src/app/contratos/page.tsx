@@ -1,12 +1,31 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { useContratos } from "@/lib/contrato-context";
 import Sidebar from "../dashboard/components/Sidebar";
-import { CopyIcon, Loader2, FileText, Download } from "lucide-react";
+import { CopyIcon, Loader2, FileText, Download, Search } from "lucide-react";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 
 export default function ContratosPage() {
   const { contratos, loading } = useContratos();
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filteredContratos = useMemo(() => {
+    return contratos.filter((contrato: any) => {
+      const prestamo = contrato.prestamo_id || {};
+      const cliente = prestamo.cliente_id || {};
+      
+      const search = searchTerm.toLowerCase();
+      
+      const matchNumero = contrato.numero_contrato.toLowerCase().includes(search);
+      const matchNombres = cliente.nombres?.toLowerCase().includes(search);
+      const matchApellidos = cliente.apellidos?.toLowerCase().includes(search);
+      const matchDni = cliente.dni?.toLowerCase().includes(search);
+
+      return matchNumero || matchNombres || matchApellidos || matchDni;
+    });
+  }, [contratos, searchTerm]);
 
   return (
     <div className="flex min-h-screen bg-[#f8fafc]">
@@ -15,7 +34,7 @@ export default function ContratosPage() {
       <main className="flex-1 p-8">
         <div className="max-w-7xl mx-auto">
           {/* HEADER */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div>
               <h1 className="text-2xl font-bold text-slate-900">
                 Archivo de Contratos PDF
@@ -23,6 +42,18 @@ export default function ContratosPage() {
               <p className="text-slate-500 text-sm">
                 Visualiza y descarga los contratos de préstamo generados por el sistema.
               </p>
+            </div>
+
+            <div className="w-full md:w-80">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Input
+                  placeholder="Buscar contrato, cliente o DNI..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 h-11 border-slate-200 bg-white shadow-sm focus:ring-blue-500 rounded-xl"
+                />
+              </div>
             </div>
           </div>
 
@@ -66,7 +97,7 @@ export default function ContratosPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {contratos.map((contrato: any, index: number) => {
+                    {filteredContratos.map((contrato: any, index: number) => {
                       // El backend populatea prestamo_id que a su vez populatea cliente_id y garantia_id
                       const prestamo = contrato.prestamo_id || {};
                       const cliente = prestamo.cliente_id || {};

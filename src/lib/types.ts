@@ -36,7 +36,7 @@ export interface Cliente {
 // GARANTÍA
 // ===============================
 
-export type ItemType = 'Laptop' | 'Celular' | 'Tablet' | 'Monitor';
+export type ItemType = 'Laptop' | 'Celular' | 'Tablet' | 'Monitor' | 'Otro';
 export type ItemStatus = 'Excelente' | 'Bueno' | 'Regular' | 'Malo';
 
 export type EstadoInventario = 'Disponible' | 'Prestado' | 'Retenido';
@@ -52,6 +52,7 @@ export interface Garantia {
   accesorios: string[];
   observaciones: string;
   estado_inventario: EstadoInventario;
+  imagen_evidencia?: string;
 
   createdAt: string;
   updatedAt: string;
@@ -69,9 +70,11 @@ export interface Pago {
   medio_pago: string;  // efectivo | yape | plin | transferencia
   fecha_pago: string;
   observaciones: string;
+  numero_comprobante: string;
+  comprobante_pdf: string;
 
   createdAt: string;
-  updatedAt: string;
+  updatedAt: string;  
 }
 
 // ===============================
@@ -80,12 +83,24 @@ export interface Pago {
 
 export interface Prestamo {
   id: string;
+  _id?: string;
   cliente_id: any;
   garantia_id: any;
 
   monto_prestado: number;
   interes_mensual: number;
-  plazo_dias: number;
+  numero_cuotas: number;
+  frecuencia_pago?: string;
+  
+
+  cuotas?: {
+    numero: number;
+    monto_cuota: number;
+    fecha_vencimiento: string;
+    estado: string;
+    monto_pagado: number;
+    mora_generada: number;
+  }[];
 
   monto_total: number;
 
@@ -97,7 +112,7 @@ export interface Prestamo {
   fecha_vencimiento: string;
 
   // Puede no venir desde backend (se calcula)
-  saldoPendiente?: number;
+  saldo_pendiente?: number;
 
   estado: EstadoPrestamo;
 

@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 const menu = [
   { name: "Inicio", href: "/dashboard" },
   { name: "Préstamos", href: "/prestamos" },
+  { name: "Préstamos Pagados", href: "/prestamos/pagados" },
   { name: "Contratos", href: "/contratos" },
   { name: "Garantías", href: "/garantias" },
   { name: "Clientes", href: "/clientes" },
@@ -17,7 +18,7 @@ const menu = [
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");

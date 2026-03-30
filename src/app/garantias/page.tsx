@@ -68,6 +68,7 @@ export default function GarantiasPage() {
                   <thead>
                     <tr className="bg-slate-50/50">
                       <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider border-bottom border-slate-100">Tipo</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider border-bottom border-slate-100">Foto</th>
                       <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider border-bottom border-slate-100">Detalles</th>
                       <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider border-bottom border-slate-100">Nº Serie</th>
                       <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider border-bottom border-slate-100">Estado de Inventario</th>
@@ -87,6 +88,13 @@ export default function GarantiasPage() {
                             <span className="text-sm font-medium text-slate-900">{garantia.marca}</span>
                             <span className="text-xs text-slate-500">{garantia.modelo}</span>
                           </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          {garantia.imagen_evidencia ? (
+                            <img src={garantia?.imagen_evidencia} alt="Foto" className="w-16 h-16 object-cover rounded-lg shadow-sm border border-slate-200" />
+                          ) : (
+                            <span className="text-[10px] text-slate-400 italic px-2 py-1 bg-slate-50 rounded-md">Sin foto</span>
+                          )}
                         </td>
                         <td className="px-6 py-4">
                           <code className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded">
